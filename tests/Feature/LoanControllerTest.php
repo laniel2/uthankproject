@@ -1,0 +1,128 @@
+<?php
+
+namespace Tests\Feature;
+
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+class LoanControllerTest extends TestCase
+{
+    use LazilyRefreshDatabase;
+
+    public function test_guests_can_view_loans_and_their_aggregated_balances(): void
+    {
+        $this->withoutVite();
+        $this->insertLoan('Ana', 'Reyes', 'monthly', ['100.00', '50.25']);
+
+        $response = $this->get(route('loans.index'));
+
+        $response->assertOk()
+            ->assertViewIs('loans.index')
+            ->assertSee('<title>Loans | Lending Demo</title>', false)
+            ->assertSeeText('Lending Demo')
+            ->assertSee('<nav', false)
+            ->assertSeeText('Loans')
+            ->assertSeeText('Debtors')
+            ->assertSeeText('ID')
+            ->assertSeeText('Debtor')
+            ->assertSeeText('Type')
+            ->assertSeeText('Terms')
+            ->assertSeeText('Principal')
+            ->assertSeeText('Balance')
+            ->assertSeeText('Ana Reyes')
+            ->assertSeeText('₱1,000.00')
+            ->assertSeeText('₱150.25');
+    }
+
+    public function test_the_type_filter_only_displays_matching_loans(): void
+    {
+        $this->withoutVite();
+        $this->insertLoan('Ana', 'Reyes', 'monthly', ['100.00']);
+        $this->insertLoan('Leo', 'Santos', 'weekly', ['80.00']);
+
+        $this->get(route('loans.index', ['type' => 'weekly']))
+            ->assertOk()
+            ->assertSeeText('Leo Santos')
+            ->assertSeeText('Weekly')
+            ->assertDontSeeText('Ana Reyes');
+    }
+
+    public function test_pagination_has_page_links_without_a_result_summary(): void
+    {
+        $this->withoutVite();
+
+        for ($number = 1; $number <= 26; $number++) {
+            $this->insertLoan('Ana'.$number, 'Reyes', 'monthly', ['100.00']);
+        }
+
+        $this->get(route('loans.index'))
+            ->assertOk()
+            ->assertDontSeeText('Showing')
+            ->assertSeeText('1')
+            ->assertSeeText('2')
+            ->assertSeeText('Next');
+    }
+
+    public function test_unknown_types_are_rejected_by_the_filter(): void
+    {
+        $this->get(route('loans.index', ['type' => 'quarterly']))
+            ->assertRedirect()
+            ->assertSessionHasErrors('type');
+    }
+
+    public function test_the_home_page_redirects_to_the_loan_table(): void
+    {
+        $this->get(route('home'))
+            ->assertRedirect(route('loans.index'));
+    }
+
+    /**
+     * @param  list<string>  $balances
+     */
+    private function insertLoan(string $firstName, string $lastName, string $type, array $balances): void
+    {
+        $timestamp = now();
+        $debtorId = DB::table('debtors')->insertGetId([
+            'fname' => $firstName,
+            'lname' => $lastName,
+            'barangay' => 'Poblacion',
+            'town' => 'Dauis',
+            'province' => 'Bohol',
+            'email' => strtolower($firstName.'.'.$lastName).'@example.test',
+            'cell_no' => '09000000001',
+            'reference' => 'Reference Person',
+            'reference_no' => '09000000002',
+            'occupation' => 'Teacher',
+            'credit_limit' => '30000.00',
+            'created_at' => $timestamp,
+            'updated_at' => $timestamp,
+        ]);
+        $loanId = DB::table('loans')->insertGetId([
+            'debtor_id' => $debtorId,
+            'type' => $type,
+            'principal' => '1000.00',
+            'terms' => 12,
+            'interest_rate' => 12,
+            'start_date' => '2026-01-01',
+            'end_date' => '2026-12-01',
+            'status' => 'approved',
+            'release_date' => '2026-01-01',
+            'created_at' => $timestamp,
+            'updated_at' => $timestamp,
+        ]);
+
+        foreach ($balances as $balance) {
+            DB::table('payment_schedules')->insert([
+                'loan_id' => $loanId,
+                'date' => '2026-02-01',
+                'payable' => $balance,
+                'principal' => $balance,
+                'interest' => '0.00',
+                'balance' => $balance,
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
+            ]);
+        }
+    }
+}
