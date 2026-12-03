@@ -58,6 +58,6 @@
             </table>
         </div>
 
-        {{ $loans->links('loans.pagination') }}
+        {{ $loans->links() }}
     </div>
 </x-layouts.app>
