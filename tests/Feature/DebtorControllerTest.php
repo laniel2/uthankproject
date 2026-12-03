@@ -29,7 +29,8 @@ class DebtorControllerTest extends TestCase
             ->assertSeeText('09000000001')
             ->assertSeeText('₱30,000.00')
             ->assertSee(route('debtors.show', $debtorId))
-            ->assertSeeText('View');
+            ->assertSeeText('View')
+            ->assertSee('aria-label="View Ana Reyes"', false);
     }
 
     public function test_debtor_directory_paginates_records(): void
