@@ -40,9 +40,14 @@
                     @forelse ($loans as $loan)
                         <tr class="hover:bg-stone-50 dark:hover:bg-stone-800/50">
                             <td class="px-5 py-4 tabular-nums">
-                                <a href="{{ route('loans.show', $loan) }}" class="font-medium underline underline-offset-2 hover:text-teal-700 dark:hover:text-teal-300">
-                                    {{ $loan->id }}
-                                </a>
+                                <div class="flex items-center gap-3">
+                                    <span>{{ $loan->id }}</span>
+                                    <a href="{{ route('loans.show', $loan) }}"
+                                        aria-label="View loan #{{ $loan->id }}"
+                                        class="font-semibold text-teal-800 underline underline-offset-2 hover:text-teal-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:text-teal-300 dark:hover:text-teal-200">
+                                        View
+                                    </a>
+                                </div>
                             </td>
                             <td class="px-5 py-4 font-medium">{{ $loan->debtor->fname }} {{ $loan->debtor->lname }}</td>
                             <td class="px-5 py-4">{{ ucfirst($loan->type) }}</td>
