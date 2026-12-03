@@ -18,7 +18,8 @@ class Loan extends Model
         return $this->hasMany(PaymentSchedule::class);
     }
 
-    public function getBalanceAttribute() { //balance
+    public function getBalanceAttribute(): int|float
+    {
         return $this->paymentSchedules->sum('balance');
     }
 }

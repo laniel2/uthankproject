@@ -95,7 +95,7 @@ class LoanControllerTest extends TestCase
             ->assertDontSeeText('Ana Reyes');
     }
 
-    public function test_pagination_has_page_links_without_a_result_summary(): void
+    public function test_pagination_uses_the_default_links_and_shows_a_result_summary(): void
     {
         $this->withoutVite();
 
@@ -105,10 +105,11 @@ class LoanControllerTest extends TestCase
 
         $this->get(route('loans.index'))
             ->assertOk()
-            ->assertDontSeeText('Showing')
+            ->assertSeeText('Showing 1 to 10 of 26 results')
             ->assertSeeText('1')
             ->assertSeeText('2')
-            ->assertSeeText('Next');
+            ->assertSeeText('Next')
+            ->assertSee(route('loans.index', ['page' => 2]));
     }
 
     public function test_unknown_types_are_rejected_by_the_filter(): void
