@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/loans')->name('home');
 
 Route::get('/debtor', [DebtorController::class, 'index'])->name('debtors.index');
+Route::get('/debtor/{debtor}', [DebtorController::class, 'show'])->name('debtors.show');
 Route::redirect('/debtors', '/debtor');
-Route::resource('debtors', DebtorController::class)->only(['show']);
+Route::get('/debtors/{debtor}', [DebtorController::class, 'show'])->name('debtors.legacy-show');
 Route::resource('loans', LoanController::class)->only(['index']);

@@ -17,20 +17,32 @@
                         <th scope="col" class="px-5 py-3 font-semibold">Address</th>
                         <th scope="col" class="px-5 py-3 font-semibold">Phone</th>
                         <th scope="col" class="px-5 py-3 text-right font-semibold">Credit Limit</th>
+                        <th scope="col" class="px-5 py-3 text-right font-semibold">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-stone-200 dark:divide-stone-800">
                     @forelse ($debtors as $debtor)
                         <tr class="hover:bg-stone-50 dark:hover:bg-stone-800/50">
                             <td class="px-5 py-4 tabular-nums">{{ $debtor->id }}</td>
-                            <th scope="row" class="px-5 py-4 font-semibold">{{ $debtor->fname }} {{ $debtor->lname }}</th>
+                            <th scope="row" class="px-5 py-4 font-semibold">
+                                <a href="{{ route('debtors.show', $debtor) }}" class="text-teal-800 hover:underline dark:text-teal-300">
+                                    {{ $debtor->fname }} {{ $debtor->lname }}
+                                </a>
+                            </th>
                             <td class="px-5 py-4">{{ $debtor->barangay }}, {{ $debtor->town }}, {{ $debtor->province }}</td>
                             <td class="px-5 py-4">{{ $debtor->cell_no }}</td>
                             <td class="px-5 py-4 text-right tabular-nums">₱{{ number_format($debtor->credit_limit, 2) }}</td>
+                            <td class="px-5 py-4 text-right">
+                                <a href="{{ route('debtors.show', $debtor) }}"
+                                    aria-label="View {{ $debtor->fname }} {{ $debtor->lname }}"
+                                    class="inline-flex rounded-lg bg-teal-800 px-3 py-2 font-semibold text-white hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:bg-teal-700 dark:hover:bg-teal-600">
+                                    View
+                                </a>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-5 py-10 text-center text-stone-600 dark:text-stone-400">No debtors to display.</td>
+                            <td colspan="6" class="px-5 py-10 text-center text-stone-600 dark:text-stone-400">No debtors to display.</td>
                         </tr>
                     @endforelse
                 </tbody>
