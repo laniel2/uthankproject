@@ -7,12 +7,14 @@ use Faker\Factory;
 use Faker\Generator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 class LendingDemoSeeder extends Seeder
 {
     private const DEBTOR_COUNT = 1_600;
 
-    private const FIRST_EMAIL = 'debtor-0001@lending.example';
+    // Keep SQLite write locks short and let a later run resume committed batches.
+    private const DEBTORS_PER_TRANSACTION = 25;
 
     private const LOCATIONS = [
         ['Poblacion', 'Minglanilla', 'Cebu'],
@@ -57,26 +59,51 @@ class LendingDemoSeeder extends Seeder
 
     private int $receiptNumber;
 
-    public function run(): void
+    public function run(int $debtorCount = self::DEBTOR_COUNT): void
     {
-        $seeded = DB::transaction(function (): bool {
-            if (DB::table('debtors')->where('email', self::FIRST_EMAIL)->exists()) {
-                return false;
-            }
+        if ($debtorCount < 1) {
+            throw new InvalidArgumentException('The debtor count must be at least one.');
+        }
 
-            $this->faker = Factory::create();
-            $this->faker->seed(20261123);
-            $this->asOf = CarbonImmutable::yesterday('Asia/Manila');
-            $this->receiptNumber = max(800_000_000, (int) DB::table('payments')->max('receipt_no'));
+        $this->faker = Factory::create();
+        $this->faker->seed(20261123);
+        $this->asOf = CarbonImmutable::yesterday('Asia/Manila');
+        $this->receiptNumber = max(800_000_000, (int) DB::table('payments')->max('receipt_no'));
+        $seededAnyDebtors = false;
 
-            for ($number = 1; $number <= self::DEBTOR_COUNT; $number++) {
-                $this->seedDebtor($number);
-            }
+        for ($firstNumber = 1; $firstNumber <= $debtorCount; $firstNumber += self::DEBTORS_PER_TRANSACTION) {
+            $lastNumber = min($firstNumber + self::DEBTORS_PER_TRANSACTION - 1, $debtorCount);
+            $numbers = range($firstNumber, $lastNumber);
 
-            return true;
-        });
+            $chunkSeededDebtors = DB::transaction(function () use ($numbers): bool {
+                $emails = [];
 
-        $this->command?->info($seeded
+                foreach ($numbers as $number) {
+                    $emails[$number] = sprintf('debtor-%04d@lending.example', $number);
+                }
+
+                $existingEmails = array_fill_keys(
+                    DB::table('debtors')->whereIn('email', array_values($emails))->pluck('email')->all(),
+                    true,
+                );
+                $seededDebtors = false;
+
+                foreach ($emails as $number => $email) {
+                    if (isset($existingEmails[$email])) {
+                        continue;
+                    }
+
+                    $this->seedDebtor($number);
+                    $seededDebtors = true;
+                }
+
+                return $seededDebtors;
+            });
+
+            $seededAnyDebtors = $seededAnyDebtors || $chunkSeededDebtors;
+        }
+
+        $this->command?->info($seededAnyDebtors
             ? 'Seeded lending classroom data through '.$this->asOf->toDateString().'.'
             : 'Lending classroom data is already present.');
     }

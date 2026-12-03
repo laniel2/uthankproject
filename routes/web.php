@@ -11,3 +11,4 @@ Route::get('/debtor/{debtor}', [DebtorController::class, 'show'])->name('debtors
 Route::redirect('/debtors', '/debtor');
 Route::get('/debtors/{debtor}', [DebtorController::class, 'show'])->name('debtors.legacy-show');
 Route::resource('loans', LoanController::class)->only(['index']);
+Route::get('/loans/{loan}', [LoanController::class, 'show'])->name('loans.show');

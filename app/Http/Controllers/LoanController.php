@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Loan;
+use App\Models\Payment;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -35,6 +36,26 @@ class LoanController extends Controller
             'loans' => $loans,
             'selectedType' => $selectedType,
             'types' => $types,
+        ]);
+    }
+
+    public function show(Loan $loan): View
+    {
+        $loan->load('debtor:id,fname,lname');
+
+        $payments = Payment::query()
+            ->select('payments.*')
+            ->distinct()
+            ->join('paid_payment_schedules', 'payments.id', '=', 'paid_payment_schedules.payment_id')
+            ->join('payment_schedules', 'paid_payment_schedules.payment_schedule_id', '=', 'payment_schedules.id')
+            ->where('payment_schedules.loan_id', $loan->id)
+            ->orderBy('payments.paid_at')
+            ->orderBy('payments.receipt_no')
+            ->get();
+
+        return view('loans.show', [
+            'loan' => $loan,
+            'payments' => $payments,
         ]);
     }
 }

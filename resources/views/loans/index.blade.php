@@ -39,7 +39,11 @@
                 <tbody class="divide-y divide-stone-200 dark:divide-stone-800">
                     @forelse ($loans as $loan)
                         <tr class="hover:bg-stone-50 dark:hover:bg-stone-800/50">
-                            <td class="px-5 py-4 tabular-nums">{{ $loan->id }}</td>
+                            <td class="px-5 py-4 tabular-nums">
+                                <a href="{{ route('loans.show', $loan) }}" class="font-medium underline underline-offset-2 hover:text-teal-700 dark:hover:text-teal-300">
+                                    {{ $loan->id }}
+                                </a>
+                            </td>
                             <td class="px-5 py-4 font-medium">{{ $loan->debtor->fname }} {{ $loan->debtor->lname }}</td>
                             <td class="px-5 py-4">{{ ucfirst($loan->type) }}</td>
                             <td class="px-5 py-4 text-right tabular-nums">{{ $loan->terms }}</td>
