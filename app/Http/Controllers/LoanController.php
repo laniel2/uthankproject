@@ -23,7 +23,6 @@ class LoanController extends Controller
 
         $loansQuery = Loan::query()
             ->with('debtor:id,fname,lname')
-            ->withSum('paymentSchedules as outstanding_balance', 'balance')
             ->orderBy('id');
 
         if ($selectedType !== null) {

@@ -10,7 +10,7 @@ class LoanControllerTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    public function test_guests_can_view_loans_and_their_aggregated_balances(): void
+    public function test_guests_can_view_the_loan_directory_with_requested_columns(): void
     {
         $this->withoutVite();
         $this->insertLoan('Ana', 'Reyes', 'monthly', ['100.00', '50.25']);
@@ -25,14 +25,14 @@ class LoanControllerTest extends TestCase
             ->assertSeeText('Loans')
             ->assertSeeText('Debtors')
             ->assertSeeText('ID')
-            ->assertSeeText('Debtor')
+            ->assertSeeText('Debtor Name')
             ->assertSeeText('Type')
             ->assertSeeText('Terms')
             ->assertSeeText('Principal')
-            ->assertSeeText('Balance')
             ->assertSeeText('Ana Reyes')
             ->assertSeeText('₱1,000.00')
-            ->assertSeeText('₱150.25');
+            ->assertDontSeeText('Balance')
+            ->assertDontSeeText('₱150.25');
     }
 
     public function test_the_type_filter_only_displays_matching_loans(): void
