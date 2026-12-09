@@ -16,6 +16,9 @@
                 <span class="text-lg font-semibold tracking-tight">Lending Demo</span>
 
                 <nav aria-label="Main navigation">
+                    
+                <a href="{{ route('daily-collection.index') }}">Daily Collection</a>
+
                     <a href="{{ route('loans.index') }}"
                         @if (request()->routeIs('loans.index')) aria-current="page" @endif
                         class="inline-flex rounded-lg px-4 py-2 text-sm font-semibold hover:bg-white/15 aria-[current=page]:bg-white/10">
